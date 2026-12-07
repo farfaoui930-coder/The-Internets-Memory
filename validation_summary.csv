@@ -1,0 +1,5 @@
+event,n_articles,n_wikidata,valid
+CrowdStrike,3,1,TRUE
+Earthquakes,3,1,TRUE
+FIFA Club World Cup,3,1,TRUE
+Gaza War,3,1,TRUE

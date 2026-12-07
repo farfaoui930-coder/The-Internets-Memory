@@ -1,0 +1,13 @@
+event,language,expected_days,observed_days,missing_days,coverage_pct
+CrowdStrike,ar,7,7,0,100
+CrowdStrike,en,7,7,0,100
+CrowdStrike,fr,7,7,0,100
+Earthquakes,ar,7,7,0,100
+Earthquakes,en,7,7,0,100
+Earthquakes,fr,7,7,0,100
+FIFA Club World Cup,ar,30,30,0,100
+FIFA Club World Cup,en,30,30,0,100
+FIFA Club World Cup,fr,30,30,0,100
+Gaza War,ar,1153,1148,5,99.56634865568083
+Gaza War,en,1153,1152,1,99.91326973113617
+Gaza War,fr,1153,1153,0,100

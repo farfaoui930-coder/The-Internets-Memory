@@ -1,221 +1,113 @@
+# La mémoire d’Internet — V2
 
-# THE INTERNET'S MEMORY
+**Analyse exploratoire de l’attention portée à quatre événements dans trois éditions de Wikipédia (2023–2026)**
 
-### Analyse multilingue de l'attention mondiale à travers les consultations de Wikipédia (2023–2025)
+**Auteur :** Fedi Arfaoui — ESSAI — Année universitaire 2026–2027.
 
-**Auteur :** Fedi Arfaoui  
-**Établissement :** ESSAI — École Supérieure de la Statistique et de l'Analyse de l'Information  
-**Année universitaire :** 2026–2027
+## Problématique
 
----
+Comment l’attention portée à quatre événements internationaux évolue-t-elle dans le temps selon les éditions arabe, anglaise et française de Wikipédia ?
 
-## 1. Présentation du projet
+Les événements retenus sont les séismes en Turquie et en Syrie (6–12 février 2023), la guerre de Gaza (7 octobre 2023–2 décembre 2026, borne d’observation), la panne CrowdStrike (19–25 juillet 2024) et la Coupe du monde des clubs 2025 (14 juin–13 juillet 2025). Les durées différentes font partie de la démarche descriptive mais limitent les comparaisons directes.
 
-**The Internet's Memory** est un projet d'analyse exploratoire de données (EDA) qui étudie l'évolution de l'attention mondiale à travers les consultations quotidiennes de Wikipédia.
+## Données et collecte
 
-L'objectif est de comprendre comment différents événements internationaux attirent l'attention des lecteurs et comment cette attention varie entre les éditions linguistiques.
+- **Éditions :** arabe (`ar`), anglaise (`en`) et française (`fr`).
+- **Unités étudiées :** 4 événements, 12 articles, validés par leurs identifiants Wikidata.
+- **Données attendues :** 3 591 observations quotidiennes ; **disponibles : 3 585** (99,83 %).
+- **Données manquantes :** 6 journées au début de la série de Gaza (arabe : 7–11 octobre 2023 ; anglais : 7 octobre 2023). Elles ne sont pas remplacées par zéro.
+- **Sources :** API Wikimedia Pageviews, MediaWiki et historiques de renommage des articles.
+- **Filtres :** `all-access` (tous les modes d’accès) et `user` (trafic identifié comme humain par Wikimedia).
 
-### Problématique
+Certains articles ont changé de titre. Les séries ont été reconstituées à partir de titres historiques et d’extractions quotidiennes. Cette reconstruction peut rester incomplète pour des dates anciennes et ne garantit pas une attribution parfaite des consultations.
 
-Les communautés linguistiques manifestent-elles le même niveau d'intérêt pour les grands événements mondiaux, et comment cet intérêt évolue-t-il dans le temps ?
+## Indicateur principal : part quotidienne des consultations
 
-## 2. Données utilisées
-
-**Sources :**
-- Wikimedia Pageviews API
-- MediaWiki Action API
-
-**Période étudiée :** 2023–2025
-
-| Indicateur | Valeur |
-|---|---|
-| Événements internationaux | 4 |
-| Éditions linguistiques | 10 |
-| Articles Wikipédia | 37 |
-| Observations quotidiennes | 33 800 |
-| Valeurs manquantes | 0 |
-| Observations dupliquées | 0 |
-
-### Langues étudiées
-
-Arabe (AR), anglais (EN), français (FR), espagnol (ES), allemand (DE), italien (IT), portugais (PT), turc (TR), japonais (JA) et chinois (ZH).
-
-## 3. Événements analysés
-
-| Événement | Date |
-|---|---|
-| Séismes Turquie–Syrie | 6 février 2023 |
-| Éclipse solaire | 8 avril 2024 |
-| Panne CrowdStrike | 19 juillet 2024 |
-| Coupe du monde des clubs FIFA | Juin–juillet 2025 |
-
-## 4. Méthodologie
-
-Le projet suit les étapes suivantes :
-
-1. Identification et validation des articles Wikipédia.
-2. Collecte des consultations quotidiennes.
-3. Nettoyage et contrôle de qualité des données.
-4. Analyse exploratoire avec R et tidyverse.
-5. Comparaison des éditions linguistiques.
-6. Calcul d'un indice d'attention.
-7. Création des visualisations avec ggplot2.
-
-### Indice d'attention
-
-L'indice d'attention compare les consultations moyennes pendant un événement aux consultations moyennes pendant une période de référence.
-
-**IA = (Moyenne événement / Moyenne référence) × 100**
-
-La période de référence correspond aux 28 jours précédant l'événement.
-
-- IA = 100 : niveau de référence.
-- IA > 100 : augmentation de l'attention.
-- IA < 100 : diminution de l'attention.
-
-L'indice est calculé uniquement lorsque les deux fenêtres temporelles sont complètes.
-
-## 5. Principaux résultats
-
-L'analyse a mis en évidence plusieurs résultats :
-
-- Les événements produisent des dynamiques d'attention différentes.
-- Les crises soudaines présentent généralement des pics de consultations concentrés.
-- Les compétitions sportives prolongées présentent des fluctuations sur plusieurs semaines.
-- 18 articles disposent de fenêtres complètes pour calculer l'indice d'attention.
-- Ces 18 articles présentent tous un indice supérieur à 100.
-
-### Résultats de l'indice d'attention
-
-| Événement | Langue | Indice |
-|---|---|---|
-| Éclipse solaire | Chinois (ZH) | 625 |
-| Éclipse solaire | Arabe (AR) | 175 |
-| Coupe du monde des clubs FIFA | Espagnol (ES) | 299 |
-| Coupe du monde des clubs FIFA | Arabe (AR) | 117 |
-
-Ces résultats décrivent les consultations des éditions linguistiques de Wikipédia et ne permettent pas d'identifier directement la nationalité des lecteurs.
-
-## 6. Visualisations
-
-### Figure 1 — Consultations par événement et langue
-
-![Pageviews by language](figures/plot1_language_attention.png)
-
-### Figure 2 — Indice d'attention
-
-![Attention Index](figures/plot2_attention_index.png)
-
-### Figure 3 — Évolution temporelle
-
-![Temporal Evolution](figures/plot3_event_evolution.png)
-
-## 7. Structure du projet
+Pour un événement `e`, une édition linguistique `l` et une journée `t` :
 
 ```text
-The-Internets-Memory/
-|
-|-- 01_validation_articles.R
-|-- 02_collect_pageviews.R
-|-- exploratory_analysis.R_03.R
-|-- The-Internet-Memory.Rproj
-|
-|-- articles_all.csv
-|-- pageviews_all.csv
-|-- pageviews_status.csv
-|-- coverage_windows.csv
-|-- attention_index.csv
-|-- views_by_event_language.csv
-|
-|-- figures/
-|   |-- plot1_language_attention.png
-|   |-- plot2_attention_index.png
-|   |-- plot3_event_evolution.png
-|
-|-- The_Internet_s_Memory___A0_Poster (6).pdf
-|-- README.md
+attention(e, l, t) (%) =
+   100 × consultations_de_l_article(e, l, t)
+       / consultations_totales_de_l_edition(l, t)
 ```
 
-## 8. Outils et technologies
+Le facteur 100 exprime la proportion en **pourcentage**, sans définir de seuil. La moyenne de ces parts quotidiennes est utilisée pour les comparaisons. Les indicateurs complémentaires sont le maximum observé et le délai jusqu’au pic.
 
-- R
-- tidyverse
-- ggplot2
-- Wikimedia APIs
-- LaTeX / Overleaf
-- RStudio
-- GitHub
+Les comparaisons par événement reposent sur les **journées communes aux trois éditions**. L’analyse mensuelle de Gaza utilise uniquement les mois complets de novembre 2023 à novembre 2026.
 
-## 9. Reproductibilité
+## Structure prévue du dépôt V2
 
-### Ouvrir le projet
+```text
+01_validation_articles.R
+02_collect_pageviews.R
+03_exploratory_analysis.R
+The-Internet-Memory.Rproj
+README.md
+articles_all.csv
+articles_wikidata.csv
+validation_summary.csv
+event_calendar.csv
+collection_plan.csv
+total_views_v2.csv
+article_cache/
+pageviews_v2.csv
+pageviews_normalized.csv
+coverage_v2.csv
+missing_dates_v2.csv
+quality_v2.csv
+indicators_v2.csv
+attention_comparative.csv
+gaza_monthly_attention.csv
+figures_v2/
+  figure1_attention_moyenne.png
+  figure2_evolution.png
+  figure3_gaza.png
+```
 
-1. Télécharger le dépôt GitHub.
-2. Ouvrir `The-Internet-Memory.Rproj` dans RStudio.
-3. Installer les packages R nécessaires, si besoin.
-4. Exécuter les scripts depuis le dossier du projet.
+Les fichiers `*_raw.csv` et `*_title_history.csv` documentent les reconstructions des articles renommés. Ils peuvent être conservés dans le dépôt pour assurer la traçabilité. Les données V1 archivées localement dans `archive_V1/` ne font pas partie de l’analyse V2.
 
-### Scripts
+## Exécution sous R
 
-**Script 01 :**
-`01_validation_articles.R`
-
-Validation des articles Wikipédia.
-
-**Script 02 :**
-`02_collect_pageviews.R`
-
-Collecte des données à partir des API Wikimedia.
-
-**Script 03 :**
-`exploratory_analysis.R_03.R`
-
-Analyse exploratoire, calcul des indicateurs et création des graphiques.
-
-### Reproduire les visualisations
-
-Les fichiers CSV collectés sont déjà inclus dans le dépôt.
-
-Dans la Console RStudio :
+Récupérer l’ensemble des fichiers V2, **y compris le dossier `article_cache/`**, puis ouvrir le projet RStudio à la racine :
 
 ```r
-source("exploratory_analysis.R_03.R")
+install.packages(c("tidyverse", "httr2"))
+
+source("01_validation_articles.R")
+source("02_collect_pageviews.R")
+source("03_exploratory_analysis.R")
 ```
 
-Le script produit les trois visualisations dans le dossier `figures/` et exporte les tableaux d'analyse.
+Le script 01 revérifie les articles auprès de Wikimedia et requiert une connexion Internet. Le script 02 **reconsolide les données à partir des fichiers de cache déjà collectés** ; il ne reproduit pas à lui seul l’intégralité des requêtes historiques auprès de l’API. Le script 03 calcule les statistiques et génère les trois figures. Il est important de fournir le cache avec le dépôt.
 
-Une nouvelle collecte via les API peut être affectée par les limitations de requêtes et la disponibilité des services Wikimedia.
+**Contrôles locaux observés après exécution :** `articles_all.csv` (12 × 4), `pageviews_v2.csv` (3 585 × 7), `pageviews_normalized.csv` (3 585 × 9). Les vérifications ne signalent ni doublons, ni trafic total manquant, ni consultations invalides.
 
-## 10. Limites de l'étude
+## Lecture des résultats
 
-- La langue d'une édition Wikipédia ne représente pas nécessairement la nationalité des lecteurs.
-- Les volumes bruts ne sont pas directement comparables entre audiences linguistiques.
-- Certains articles présentent des fenêtres temporelles incomplètes.
-- L'indice d'attention est calculé uniquement pour les articles disposant des données nécessaires.
+- Pour les séismes, la part moyenne de l’attention est de 0,113 % en arabe contre 0,017 % en anglais, soit environ 6,6 fois plus.
+- Pour CrowdStrike, l’anglais présente la part moyenne la plus élevée parmi les trois éditions (0,0461 %).
+- La Coupe du monde des clubs atteint 0,157 % en arabe et 0,142 % en français.
+- Pour Gaza, la série mensuelle montre une baisse globale avec des remontées ponctuelles ; les consultations absolues et les parts normalisées ne doivent pas être confondues.
 
-## 11. Utilisation de l'intelligence artificielle
+Ces observations concernent **les éditions de Wikipédia**, non les nationalités des lecteurs. Les résultats sont descriptifs et ne permettent pas de conclure à une relation causale.
 
-**Taux estimé d'utilisation de l'IA : 65 %.**
+## Visualisations
 
-ChatGPT a été utilisé comme outil d'assistance pour :
+1. `figures_v2/figure1_attention_moyenne.png` — part moyenne quotidienne, pour les jours communs.
+2. `figures_v2/figure2_evolution.png` — évolution quotidienne des trois événements courts.
+3. `figures_v2/figure3_gaza.png` — évolution mensuelle de Gaza sur les mois complets.
 
-- La programmation R.
-- Le débogage.
-- L'analyse exploratoire des données.
-- La préparation du poster scientifique en LaTeX.
+## Assistance par intelligence artificielle
 
-Les données proviennent des API Wikimedia.
+L’assistance de ChatGPT a concerné la programmation R, le débogage, la structuration de l’analyse et la rédaction LaTeX. Le taux de 65 % affiché sur le poster est une **estimation déclarative**, pas une mesure technique.
 
-## 12. Poster scientifique A0
+## Poster scientifique
 
-Le poster scientifique a été réalisé avec LaTeX et présenté au format A0, sur une seule page.
+Le poster final au format A0 sera ajouté au dépôt séparément. Les trois graphiques source V2 sont déjà présents dans `figures_v2/`.
 
-### [Consulter le poster scientifique A0 (PDF)](The_Internet_s_Memory___A0_Poster%20%286%29.pdf)
+## Références
 
-Le poster présente la problématique, la méthodologie, les trois visualisations, les résultats, les limites et les conclusions de l'étude.
-
----
-
-**Fedi Arfaoui**  
-**ESSAI — École Supérieure de la Statistique et de l'Analyse de l'Information**  
-**Année universitaire 2026–2027**
+- [Wikimedia Pageviews](https://wikitech.wikimedia.org/wiki/Analytics/AQS/Pageviews)
+- [MediaWiki Action API](https://www.mediawiki.org/wiki/API:Main_page)
+- [R](https://www.r-project.org/)
+- [ggplot2](https://ggplot2.tidyverse.org/)

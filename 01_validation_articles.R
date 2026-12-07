@@ -1,271 +1,150 @@
 
 # ============================================================
-# PROJECT: The Internet's Memory
-# SCRIPT 01: Wikipedia Articles Selection and Validation
-# Period: 2023 - 2025
-# Languages: 10
-# Events: 4
+# THE INTERNET'S MEMORY - VERSION 2
+# Script 01 : Identification et validation des articles
+# Periode d'etude : 2023-2026
 # ============================================================
-
-
-# 1. LOAD PACKAGE
-# ------------------------------------------------------------
 
 library(httr2)
 library(tidyverse)
 
-
-# 2. DEFINE LANGUAGES
+# ------------------------------------------------------------
+# 1. Selection des articles
 # ------------------------------------------------------------
 
-languages <- c(
-  "ar", "en", "fr", "es", "de",
-  "it", "pt", "tr", "ja", "zh"
-)
-
-print(languages)
-
-
-# 3. DEFINE ARTICLES FOR EACH EVENT
-# ------------------------------------------------------------
-
-# EVENT 1: Turkey-Syria Earthquakes (February 2023)
-
-earthquake_articles <- tribble(
-  ~event, ~language, ~title,
-  "Earthquakes", "ar", "زلزال قهرمان مرعش 2023",
-  "Earthquakes", "en", "2023 Turkey–Syria earthquakes",
-  "Earthquakes", "fr", "Séismes de 2023 en Turquie et Syrie",
-  "Earthquakes", "es", "Terremotos de Turquía y Siria de 2023",
-  "Earthquakes", "de", "Erdbeben in der Türkei und Syrien 2023",
-  "Earthquakes", "it", "Terremoto in Turchia e Siria del 2023",
-  "Earthquakes", "pt", "Sismos da Turquia e Síria de 2023",
-  "Earthquakes", "tr", "2023 Kahramanmaraş depremleri",
-  "Earthquakes", "ja", "トルコ・シリア地震",
-  "Earthquakes", "zh", "2023年土耳其-叙利亚地震"
-)
-
-
-# EVENT 2: Solar Eclipse (April 2024)
-
-eclipse_articles <- tribble(
-  ~event, ~language, ~title,
-  "Solar Eclipse", "ar", "كسوف الشمس 8 أبريل 2024",
-  "Solar Eclipse", "en", "Solar eclipse of April 8, 2024",
-  "Solar Eclipse", "fr", "Éclipse solaire du 8 avril 2024",
-  "Solar Eclipse", "es", "Eclipse solar del 8 de abril de 2024",
-  "Solar Eclipse", "de", "Sonnenfinsternis vom 8. April 2024",
-  "Solar Eclipse", "it", "Eclissi solare dell'8 aprile 2024",
-  "Solar Eclipse", "pt", "Eclipse solar de 8 de abril de 2024",
-  "Solar Eclipse", "ja", "2024年4月8日の日食",
-  "Solar Eclipse", "zh", "2024年4月8日日食"
-)
-
-
-# EVENT 3: CrowdStrike Global IT Outage (July 2024)
-
-crowdstrike_articles <- tribble(
-  ~event, ~language, ~title,
-  "CrowdStrike", "ar", "حادثة كراود سترايك 2024",
-  "CrowdStrike", "en", "2024 CrowdStrike-related IT outages",
-  "CrowdStrike", "es", "Incidente de CrowdStrike de 2024",
-  "CrowdStrike", "it", "Guasto informatico di CrowdStrike del 2024",
-  "CrowdStrike", "pt", "Incidente da CrowdStrike em 2024",
-  "CrowdStrike", "zh", "2024年CrowdStrike大规模蓝屏事件",
-  "CrowdStrike", "fr", "Panne informatique mondiale de juillet 2024",
-  "CrowdStrike", "de", "Crowdstrike-Computerausfall 2024"
-)
-
-
-# EVENT 4: FIFA Club World Cup (June-July 2025)
-
-club_world_cup_articles <- tribble(
-  ~event, ~language, ~title,
-  "FIFA Club World Cup", "en", "2025 FIFA Club World Cup",
-  "FIFA Club World Cup", "ar", "كأس العالم للأندية 2025",
-  "FIFA Club World Cup", "tr", "2025 FIFA Kulüpler Dünya Kupası",
-  "FIFA Club World Cup", "fr", "Coupe du monde des clubs de la FIFA 2025",
-  "FIFA Club World Cup", "es", "Copa Mundial de Clubes de la FIFA 2025",
-  "FIFA Club World Cup", "de", "FIFA-Klub-Weltmeisterschaft 2025",
-  "FIFA Club World Cup", "it", "Coppa del mondo per club FIFA 2025",
-  "FIFA Club World Cup", "pt", "Mundial de Clubes FIFA de 2025",
-  "FIFA Club World Cup", "zh", "2025年國際足協世界冠軍球會盃",
-  "FIFA Club World Cup", "ja", "FIFAクラブワールドカップ"
-)
-
-
-# 4. COMBINE ALL SELECTED ARTICLES
-# ------------------------------------------------------------
-
-articles_to_check <- rbind(
-  earthquake_articles,
-  eclipse_articles,
-  crowdstrike_articles,
-  club_world_cup_articles
-)
-
-print(articles_to_check)
-
-cat("Total selected articles:", nrow(articles_to_check), "\n")
-
-
-# 5. FUNCTION TO VALIDATE ARTICLE TITLES
-# ------------------------------------------------------------
-
-get_page_id <- function(event, lang, article_title) {
+articles <- tribble(
+  ~event, ~language, ~pageid,
   
-  url <- paste0(
-    "https://", lang, ".wikipedia.org/w/api.php"
-  )
+  "Earthquakes", "ar", 9098588,
+  "Earthquakes", "en", 72956318,
+  "Earthquakes", "fr", 15444613,
   
-  for (attempt in 1:5) {
-    
-    response <- tryCatch({
-      
-      request(url) |>
-        req_url_query(
-          action = "query",
-          prop = "info",
-          titles = article_title,
-          format = "json"
-        ) |>
-        req_user_agent("InternetMemoryEDA/1.0") |>
-        req_perform()
-      
-    }, error = function(e) NULL)
-    
-    if (!is.null(response)) {
-      
-      result <- resp_body_json(response)
-      
-      page <- result$query$pages[[1]]
-      
-      Sys.sleep(2)
-      
-      return(tibble(
-        event = event,
-        language = lang,
-        title = page$title,
-        pageid = if (is.null(page$pageid)) {
-          NA_integer_
-        } else {
-          page$pageid
-        },
-        missing = isTRUE(page$missing)
-      ))
-    }
-    
-    cat(
-      "Request failed. Attempt:",
-      attempt,
-      "- Article:",
-      article_title,
-      "\n"
-    )
-    
-    Sys.sleep(10 * attempt)
-  }
+  "CrowdStrike", "ar", 9646787,
+  "CrowdStrike", "en", 77388395,
+  "CrowdStrike", "fr", 16387973,
   
-  stop(
-    paste("Failed to retrieve:", article_title)
+  "FIFA Club World Cup", "ar", 9029152,
+  "FIFA Club World Cup", "en", 72507744,
+  "FIFA Club World Cup", "fr", 12587124,
+  
+  "Gaza War", "ar", 9388748,
+  "Gaza War", "en", 74998519,
+  "Gaza War", "fr", 15911338
+)
+
+# ------------------------------------------------------------
+# 2. Fonction de validation via MediaWiki API
+# ------------------------------------------------------------
+
+check_wikidata <- function(lang, id) {
+  
+  # Limiter la frequence des requetes
+  Sys.sleep(3)
+  
+  response <- request(
+    paste0("https://", lang, ".wikipedia.org/w/api.php")
+  ) |>
+    req_url_query(
+      action = "query",
+      prop = "pageprops",
+      pageids = id,
+      format = "json"
+    ) |>
+    req_user_agent("InternetMemoryEDA/2.0") |>
+    req_retry(
+      max_tries = 5,
+      backoff = function(tries) 30 * tries
+    ) |>
+    req_perform()
+  
+  result <- resp_body_json(response)
+  page <- result$query$pages[[1]]
+  
+  tibble(
+    language = lang,
+    title = page$title,
+    pageid = page$pageid,
+    wikidata = page$pageprops$wikibase_item %||% NA_character_
   )
 }
 
-
-# 6. VALIDATE ALL ARTICLES
+# ------------------------------------------------------------
+# 3. Validation des 12 articles
 # ------------------------------------------------------------
 
-articles_check <- do.call(
-  rbind,
-  lapply(seq_len(nrow(articles_to_check)), function(i) {
+validation_v2 <- pmap_dfr(
+  articles,
+  function(event, language, pageid) {
     
-    get_page_id(
-      articles_to_check$event[i],
-      articles_to_check$language[i],
-      articles_to_check$title[i]
-    )
-    
-  })
+    check_wikidata(language, pageid) |>
+      mutate(event = event, .before = 1)
+  }
 )
 
-print(articles_check)
+print(validation_v2, n = Inf, width = Inf)
 
-
-# 7. CHECK MISSING ARTICLES
+# ------------------------------------------------------------
+# 4. Verification de l'equivalence linguistique
 # ------------------------------------------------------------
 
-missing_articles <- articles_check[
-  articles_check$missing == TRUE,
-]
+validation_summary <- validation_v2 |>
+  group_by(event) |>
+  summarise(
+    n_articles = n(),
+    n_wikidata = n_distinct(wikidata),
+    valid = n_articles == 3 &
+      n_distinct(language) == 3 &
+      n_wikidata == 1 &
+      all(!is.na(wikidata)),
+    .groups = "drop"
+  )
 
-print(missing_articles)
+print(validation_summary)
 
-cat(
-  "Number of missing articles:",
-  nrow(missing_articles),
-  "\n"
+# ------------------------------------------------------------
+# 5. Controle de qualite
+# ------------------------------------------------------------
+
+stopifnot(
+  nrow(validation_v2) == 12,
+  n_distinct(validation_v2$event) == 4,
+  n_distinct(validation_v2$language) == 3,
+  all(validation_summary$valid),
+  !anyDuplicated(validation_v2[c("event", "language")])
 )
 
-
-# 8. KEEP ONLY VALID ARTICLES
+# ------------------------------------------------------------
+# 6. Exportation des resultats
 # ------------------------------------------------------------
 
-articles_all <- articles_check[
-  articles_check$missing == FALSE,
-  c("event", "language", "title", "pageid")
-]
+articles_all <- validation_v2 |>
+  select(event, language, title, pageid)
 
-print(articles_all)
-
-
-# 9. CHECK DUPLICATES
-# ------------------------------------------------------------
-
-duplicates <- articles_all[
-  duplicated(articles_all[c("event", "language")]),
-]
-
-print(duplicates)
-
-cat(
-  "Number of duplicate rows:",
-  nrow(duplicates),
-  "\n"
-)
-
-
-# 10. FINAL SUMMARY
-# ------------------------------------------------------------
-
-cat("\nFINAL DATASET SUMMARY\n")
-
-cat(
-  "Total valid articles:",
-  nrow(articles_all),
-  "\n"
-)
-
-print(table(articles_all$event))
-
-print(table(articles_all$language))
-
-
-# 11. EXPORT FINAL DATASET
-# ------------------------------------------------------------
-
-write.csv(
+write_csv(
   articles_all,
-  "articles_all.csv",
-  row.names = FALSE,
-  fileEncoding = "UTF-8"
+  "articles_all.csv"
 )
 
-cat(
-  "\nFile exported successfully:",
-  file.exists("articles_all.csv"),
-  "\n"
+write_csv(
+  validation_v2,
+  "articles_wikidata.csv"
 )
 
-# ============================================================
-# END OF SCRIPT 01
-# ============================================================
+write_csv(
+  validation_summary,
+  "validation_summary.csv"
+)
+
+# ------------------------------------------------------------
+# 7. Resume final
+# ------------------------------------------------------------
+
+cat("\n====================================\n")
+cat("VALIDATION COMPLETED - VERSION 2\n")
+cat("Events:", n_distinct(articles_all$event), "\n")
+cat("Languages:", n_distinct(articles_all$language), "\n")
+cat("Validated articles:", nrow(articles_all), "\n")
+cat("Wikidata validation: SUCCESS\n")
+cat("CSV files exported successfully\n")
+cat("====================================\n")
+
