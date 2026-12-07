@@ -4,8 +4,6 @@
 
 **Auteur :** Fedi Arfaoui — ESSAI — Année universitaire 2026–2027.
 
-> **État :** branche de préparation V2. Les scripts, données et figures V2 doivent encore être transférés depuis le dossier RStudio avant la publication sur `main`. Les fichiers V1 présents sur la branche principale ne doivent pas être utilisés pour reproduire les résultats V2.
-
 ## Problématique
 
 Comment l’attention portée à quatre événements internationaux évolue-t-elle dans le temps selon les éditions arabe, anglaise et française de Wikipédia ?
@@ -102,6 +100,10 @@ Ces observations concernent **les éditions de Wikipédia**, non les nationalit�
 ## Assistance par intelligence artificielle
 
 L’assistance de ChatGPT a concerné la programmation R, le débogage, la structuration de l’analyse et la rédaction LaTeX. Le taux de 65 % affiché sur le poster est une **estimation déclarative**, pas une mesure technique.
+
+## Poster scientifique
+
+Le poster final au format A0 sera ajouté au dépôt séparément. Les trois graphiques source V2 sont déjà présents dans `figures_v2/`.
 
 ## Références
 
